@@ -1,0 +1,18 @@
+# Godot 4 / Xogot ignores
+.godot/
+*.translation
+
+# OS / Editor clutter
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.tmp
+
+# Export builds
+export/
+builds/
+*.ipa
+*.apk
+*.aab
+*.pck
