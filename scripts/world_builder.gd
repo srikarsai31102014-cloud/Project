@@ -1,4 +1,4 @@
-class_name WorldBuilder
+class_name CourierWorld
 extends Node3D
 ## Builds the entire Last Courier environment:
 ## - Misty morning HDRI sky, low morning sun, ReflectionProbes & multi-surface bounce fill lights
@@ -139,10 +139,10 @@ func _build_bedroom_and_porch() -> void:
 	room.name = "BedroomAndPorch"
 	add_child(room)
 
-	var wood_floor_mat := AssetLibrary.get_pbr_material("old_wood_floor", Vector3(2.2, 2.2, 1.0), 0.78)
-	var wall_mat := AssetLibrary.get_pbr_material("peeling_painted_wall", Vector3(2.0, 1.4, 1.0), 0.88, Color(0.88, 0.86, 0.82))
-	var brick_ext_mat := AssetLibrary.get_pbr_material("red_brick_03", Vector3(2.5, 2.0, 1.0), 0.82, Color(0.82, 0.78, 0.75), true)
-	var concrete_mat := AssetLibrary.get_pbr_material("cracked_concrete", Vector3(2.0, 2.0, 1.0), 0.65, Color(0.75, 0.76, 0.74), true, true)
+	var wood_floor_mat := CourierAssets.get_pbr_material("old_wood_floor", Vector3(2.2, 2.2, 1.0), 0.78)
+	var wall_mat := CourierAssets.get_pbr_material("peeling_painted_wall", Vector3(2.0, 1.4, 1.0), 0.88, Color(0.88, 0.86, 0.82))
+	var brick_ext_mat := CourierAssets.get_pbr_material("red_brick_03", Vector3(2.5, 2.0, 1.0), 0.82, Color(0.82, 0.78, 0.75), true)
+	var concrete_mat := CourierAssets.get_pbr_material("cracked_concrete", Vector3(2.0, 2.0, 1.0), 0.65, Color(0.75, 0.76, 0.74), true, true)
 	var dark_wood_mat := StandardMaterial3D.new()
 	dark_wood_mat.albedo_color = Color(0.24, 0.17, 0.12)
 	dark_wood_mat.roughness = 0.72
@@ -194,18 +194,18 @@ func _build_bedroom_and_porch() -> void:
 	var ramp := _add_box_static(room, "PorchRamp", Vector3(0.0, 0.06, 5.5), Vector3(5.6, 0.20, 1.4), concrete_mat)
 	ramp.rotation_degrees.x = 7.0
 	# Porch roof awning
-	var iron_mat := AssetLibrary.get_pbr_material("corrugated_iron", Vector3(2.0, 1.5, 1.0), 0.65, Color(0.78, 0.72, 0.68), false, true)
+	var iron_mat := CourierAssets.get_pbr_material("corrugated_iron", Vector3(2.0, 1.5, 1.0), 0.65, Color(0.78, 0.72, 0.68), false, true)
 	var awning := _add_box_visual(room, "PorchAwning", Vector3(0.0, 3.05, 7.4), Vector3(6.4, 0.12, 3.2), iron_mat)
 	awning.rotation_degrees.x = -8.0
 
 	# Poly Haven CC0 Old Bed Frame + cozy mattress & blanket
-	var bed := AssetLibrary.instantiate_model("res://assets/models/polyhaven/old_bed_frame/old_bed_frame_2k.gltf")
+	var bed := CourierAssets.instantiate_model("res://assets/models/polyhaven/old_bed_frame/old_bed_frame_2k.gltf")
 	if bed:
 		bed.name = "OldBedFrame"
 		bed.position = Vector3(-1.55, 0.25, 12.25)
 		bed.scale = Vector3(1.15, 1.0, 1.08)
 		room.add_child(bed)
-		AssetLibrary.set_shadow_and_lod(bed, true)
+		CourierAssets.set_shadow_and_lod(bed, true)
 	# Mattress & olive blanket matching post-apocalyptic vibe
 	var mattress_mat := StandardMaterial3D.new()
 	mattress_mat.albedo_color = Color(0.76, 0.73, 0.67)
@@ -218,14 +218,14 @@ func _build_bedroom_and_porch() -> void:
 	_add_box_visual(room, "BedPillow", Vector3(-1.55, 0.78, 11.45), Vector3(0.68, 0.14, 0.38), mattress_mat)
 
 	# Poly Haven CC0 Painted Wooden Nightstand
-	var nightstand := AssetLibrary.instantiate_model("res://assets/models/polyhaven/painted_wooden_nightstand/painted_wooden_nightstand_2k.gltf")
+	var nightstand := CourierAssets.instantiate_model("res://assets/models/polyhaven/painted_wooden_nightstand/painted_wooden_nightstand_2k.gltf")
 	if nightstand:
 		nightstand.name = "Nightstand"
 		nightstand.position = Vector3(-1.55, 0.28, 10.55)
 		nightstand.rotation_degrees.y = 90.0
 		nightstand.scale = Vector3.ONE * 1.15
 		room.add_child(nightstand)
-		AssetLibrary.set_shadow_and_lod(nightstand, true)
+		CourierAssets.set_shadow_and_lod(nightstand, true)
 	_add_box_static(room, "NightstandCollider", Vector3(-1.55, 0.62, 10.55), Vector3(0.62, 0.74, 0.62), null)
 
 	# Poly Haven CC0 Medical Box (the Medicine Package!)
@@ -234,12 +234,12 @@ func _build_bedroom_and_porch() -> void:
 	medicine_node.position = Vector3(-1.55, 1.03, 10.55)
 	room.add_child(medicine_node)
 
-	var med_mesh := AssetLibrary.instantiate_model("res://assets/models/polyhaven/medical_box/medical_box_2k.gltf")
+	var med_mesh := CourierAssets.instantiate_model("res://assets/models/polyhaven/medical_box/medical_box_2k.gltf")
 	if med_mesh:
 		med_mesh.scale = Vector3.ONE * 0.92
 		med_mesh.rotation_degrees.y = 22.0
 		medicine_node.add_child(med_mesh)
-		AssetLibrary.set_shadow_and_lod(med_mesh, true)
+		CourierAssets.set_shadow_and_lod(med_mesh, true)
 
 	_medicine_ring = _make_beacon_ring(Color(0.32, 0.95, 0.62, 0.75), 0.30, 0.36)
 	_medicine_ring.position = Vector3(0.0, 0.02, 0.0)
@@ -267,7 +267,7 @@ func _build_bedroom_and_porch() -> void:
 	room.add_child(floor_bounce)
 
 	# Small bedroom crate & clutter for atmosphere
-	var crate := AssetLibrary.instantiate_model("res://assets/models/polyhaven/wooden_crate_01/wooden_crate_01_2k.gltf")
+	var crate := CourierAssets.instantiate_model("res://assets/models/polyhaven/wooden_crate_01/wooden_crate_01_2k.gltf")
 	if crate:
 		crate.position = Vector3(1.85, 0.26, 13.05)
 		crate.rotation_degrees.y = -24.0
@@ -280,17 +280,17 @@ func _build_flooded_street() -> void:
 	add_child(street)
 
 	# Main wet cracked asphalt road (Z = +12 to Z = -220, length 232 m, width 12.4 m)
-	var wet_asphalt_mat := AssetLibrary.make_wet_asphalt_material(Vector2(3.0, 58.0))
+	var wet_asphalt_mat := CourierAssets.make_wet_asphalt_material(Vector2(3.0, 58.0))
 	var road_body := _add_box_static(street, "WetAsphaltRoad", Vector3(0.0, -0.10, -104.0), Vector3(12.4, 0.20, 232.0), wet_asphalt_mat)
 	road_body.collision_layer = 1
 
 	# Cracked concrete sidewalks & raised curbs on both sides
-	var sidewalk_mat := AssetLibrary.get_pbr_material("cracked_concrete", Vector3(2.2, 46.0, 1.0), 0.72, Color(0.76, 0.77, 0.74), false, true)
+	var sidewalk_mat := CourierAssets.get_pbr_material("cracked_concrete", Vector3(2.2, 46.0, 1.0), 0.72, Color(0.76, 0.77, 0.74), false, true)
 	_add_box_static(street, "SidewalkLeft", Vector3(-8.2, 0.04, -104.0), Vector3(4.2, 0.24, 232.0), sidewalk_mat)
 	_add_box_static(street, "SidewalkRight", Vector3(8.2, 0.04, -104.0), Vector3(4.2, 0.24, 232.0), sidewalk_mat)
 
 	# Animated urban floodwater along both flooded road gutters AND three flooded crossings!
-	var water_mat := AssetLibrary.make_flood_water_material()
+	var water_mat := CourierAssets.make_flood_water_material()
 	# Left & right curb flood channels
 	_add_plane_visual(street, "FloodGutterLeft", Vector3(-4.55, 0.025, -104.0), Vector2(3.2, 224.0), water_mat)
 	_add_plane_visual(street, "FloodGutterRight", Vector3(4.55, 0.025, -104.0), Vector2(3.2, 224.0), water_mat)
@@ -310,7 +310,7 @@ func _build_parked_bicycle() -> void:
 	parked_bike_node.rotation_degrees.y = 14.0
 	add_child(parked_bike_node)
 
-	var bike_vis := BicycleVisual.new()
+	var bike_vis := CourierBikeVisual.new()
 	bike_vis.name = "ParkedBikeVisual"
 	bike_vis.setup("res://assets/models/vehicles/mountain_bike.glb", 1.05, 0.36)
 	# Lean slightly on kickstand
@@ -337,11 +337,11 @@ func _build_ruined_buildings() -> void:
 	city.name = "RuinedCityBuildings"
 	add_child(city)
 
-	var red_brick := AssetLibrary.get_pbr_material("red_brick_03", Vector3(0.32, 0.32, 0.32), 0.84, Color(0.84, 0.78, 0.74), true)
-	var moss_brick := AssetLibrary.get_pbr_material("brick_moss_001", Vector3(0.36, 0.36, 0.36), 0.76, Color(0.76, 0.78, 0.72), true, true)
-	var plaster_brick := AssetLibrary.get_pbr_material("rough_plaster_brick", Vector3(0.30, 0.30, 0.30), 0.88, Color(0.82, 0.80, 0.76), true)
-	var concrete_trim := AssetLibrary.get_pbr_material("cracked_concrete", Vector3(0.4, 0.4, 0.4), 0.78, Color(0.68, 0.69, 0.67), true)
-	var iron_board := AssetLibrary.get_pbr_material("corrugated_iron", Vector3(1.0, 1.0, 1.0), 0.74, Color(0.62, 0.56, 0.50), true)
+	var red_brick := CourierAssets.get_pbr_material("red_brick_03", Vector3(0.32, 0.32, 0.32), 0.84, Color(0.84, 0.78, 0.74), true)
+	var moss_brick := CourierAssets.get_pbr_material("brick_moss_001", Vector3(0.36, 0.36, 0.36), 0.76, Color(0.76, 0.78, 0.72), true, true)
+	var plaster_brick := CourierAssets.get_pbr_material("rough_plaster_brick", Vector3(0.30, 0.30, 0.30), 0.88, Color(0.82, 0.80, 0.76), true)
+	var concrete_trim := CourierAssets.get_pbr_material("cracked_concrete", Vector3(0.4, 0.4, 0.4), 0.78, Color(0.68, 0.69, 0.67), true)
+	var iron_board := CourierAssets.get_pbr_material("corrugated_iron", Vector3(1.0, 1.0, 1.0), 0.74, Color(0.62, 0.56, 0.50), true)
 
 	var dark_window_mat := StandardMaterial3D.new()
 	dark_window_mat.albedo_color = Color(0.05, 0.06, 0.07)
@@ -383,7 +383,7 @@ func _build_ruined_buildings() -> void:
 
 			# Poly Haven modular apartment facade cornice/window accents on foreground buildings
 			if idx % 2 == 0:
-				var ph_cornice := AssetLibrary.get_facade_piece("cornice_standard_standard_01")
+				var ph_cornice := CourierAssets.get_facade_piece("cornice_standard_standard_01")
 				if ph_cornice:
 					ph_cornice.position = Vector3(face_x - side * 0.08, 3.5, z_center)
 					ph_cornice.rotation_degrees.y = -90.0 if side > 0.0 else 90.0
@@ -437,13 +437,13 @@ func _build_street_props_and_obstacles() -> void:
 		var car_pos: Vector3 = cfg["pos"]
 		var car_rot: float = cfg["rot"]
 		var car_tint: Color = cfg["tint"]
-		var car: Node3D = AssetLibrary.instantiate_model(car_path)
+		var car: Node3D = CourierAssets.instantiate_model(car_path)
 		if car:
 			car.name = "AbandonedCar_%d" % i
 			car.position = car_pos
 			car.rotation_degrees.y = car_rot
-			AssetLibrary.apply_rust_weathering(car, car_tint)
-			AssetLibrary.set_shadow_and_lod(car, true, 125.0)
+			CourierAssets.apply_rust_weathering(car, car_tint)
+			CourierAssets.set_shadow_and_lod(car, true, 125.0)
 			props.add_child(car)
 			GameState.register_distant_detail_node(car, 125.0)
 		var col_body: StaticBody3D = _add_box_static(props, "CarCollider_%d" % i, car_pos + Vector3(0.0, 0.85, 0.0), Vector3(1.9, 1.65, 4.5), null)
@@ -463,13 +463,13 @@ func _build_street_props_and_obstacles() -> void:
 		var bcfg: Dictionary = barrier_spawns[i]
 		var b_pos: Vector3 = bcfg["pos"]
 		var b_rot: float = bcfg["rot"]
-		var bar: Node3D = AssetLibrary.instantiate_model("res://assets/models/polyhaven/concrete_road_barrier/concrete_road_barrier_2k.gltf")
+		var bar: Node3D = CourierAssets.instantiate_model("res://assets/models/polyhaven/concrete_road_barrier/concrete_road_barrier_2k.gltf")
 		if bar:
 			bar.name = "RoadBarrier_%d" % i
 			bar.position = b_pos
 			bar.rotation_degrees.y = b_rot
 			bar.scale = Vector3.ONE * 1.15
-			AssetLibrary.set_shadow_and_lod(bar, true, 110.0)
+			CourierAssets.set_shadow_and_lod(bar, true, 110.0)
 			props.add_child(bar)
 			GameState.register_distant_detail_node(bar, 110.0)
 		var bcol: StaticBody3D = _add_box_static(props, "BarrierCol_%d" % i, b_pos + Vector3(0.0, 0.45, 0.0), Vector3(1.8, 0.95, 0.72), null)
@@ -483,20 +483,20 @@ func _build_street_props_and_obstacles() -> void:
 	]
 	for i in range(barrel_positions.size()):
 		var bp: Vector3 = barrel_positions[i]
-		var barrel := AssetLibrary.instantiate_model("res://assets/models/polyhaven/Barrel_01/Barrel_01_2k.gltf")
+		var barrel := CourierAssets.instantiate_model("res://assets/models/polyhaven/Barrel_01/Barrel_01_2k.gltf")
 		if barrel:
 			barrel.position = bp
-			AssetLibrary.set_shadow_and_lod(barrel, true, 85.0)
+			CourierAssets.set_shadow_and_lod(barrel, true, 85.0)
 			props.add_child(barrel)
 			GameState.register_distant_detail_node(barrel, 85.0)
 		var col := _add_box_static(props, "BarrelCol_%d" % i, bp + Vector3(0.0, 0.45, 0.0), Vector3(0.65, 0.9, 0.65), null)
 		col.add_to_group("obstacles")
 
-		var trash := AssetLibrary.instantiate_model("res://assets/models/polyhaven/trashbag/trashbag_1k.gltf")
+		var trash := CourierAssets.instantiate_model("res://assets/models/polyhaven/trashbag/trashbag_1k.gltf")
 		if trash:
 			trash.position = bp + Vector3(0.85 if bp.x < 0.0 else -0.85, 0.0, 0.7)
 			trash.rotation_degrees.y = float(i * 47)
-			AssetLibrary.set_shadow_and_lod(trash, false, 60.0)
+			CourierAssets.set_shadow_and_lod(trash, false, 60.0)
 			props.add_child(trash)
 			GameState.register_distant_detail_node(trash, 60.0)
 
@@ -508,13 +508,13 @@ func _build_street_props_and_obstacles() -> void:
 	var lamp_idx: int = 0
 	while z_lamp > -192.0:
 		for side in [-1.0, 1.0]:
-			var lamp := AssetLibrary.instantiate_model("res://assets/models/polyhaven/street_lamp_01/street_lamp_01_2k.gltf")
+			var lamp := CourierAssets.instantiate_model("res://assets/models/polyhaven/street_lamp_01/street_lamp_01_2k.gltf")
 			if lamp:
 				lamp.name = "StreetLamp_%d_%s" % [lamp_idx, "R" if side > 0.0 else "L"]
 				lamp.position = Vector3(side * 6.55, 0.12, z_lamp)
 				lamp.rotation_degrees.y = 180.0 if side > 0.0 else 0.0
 				lamp.scale = Vector3.ONE * 1.45
-				AssetLibrary.set_shadow_and_lod(lamp, true, 120.0)
+				CourierAssets.set_shadow_and_lod(lamp, true, 120.0)
 				props.add_child(lamp)
 				GameState.register_distant_detail_node(lamp, 120.0)
 
@@ -528,12 +528,12 @@ func _build_street_props_and_obstacles() -> void:
 	var w_idx: int = 0
 	while z_weed > -192.0:
 		for side in [-1.0, 1.0]:
-			var weed := AssetLibrary.instantiate_model("res://assets/models/polyhaven/weed_plant_02/weed_plant_02_1k.gltf")
+			var weed := CourierAssets.instantiate_model("res://assets/models/polyhaven/weed_plant_02/weed_plant_02_1k.gltf")
 			if weed:
 				weed.position = Vector3(side * (6.2 + float((w_idx * 3) % 4) * 0.45), 0.15, z_weed)
 				weed.scale = Vector3.ONE * (2.6 + float(w_idx % 3) * 0.7)
 				weed.rotation_degrees.y = float(w_idx * 53)
-				AssetLibrary.set_shadow_and_lod(weed, false, 48.0)
+				CourierAssets.set_shadow_and_lod(weed, false, 48.0)
 				props.add_child(weed)
 				GameState.register_distant_detail_node(weed, 48.0)
 		z_weed -= 10.5
@@ -546,7 +546,7 @@ func _build_clinic() -> void:
 	clinic.position = GameState.clinic_position
 	add_child(clinic)
 
-	var clinic_wall := AssetLibrary.get_pbr_material("cracked_concrete", Vector3(0.35, 0.35, 0.35), 0.75, Color(0.86, 0.89, 0.88), true)
+	var clinic_wall := CourierAssets.get_pbr_material("cracked_concrete", Vector3(0.35, 0.35, 0.35), 0.75, Color(0.86, 0.89, 0.88), true)
 	var trim_mat := StandardMaterial3D.new()
 	trim_mat.albedo_color = Color(0.24, 0.32, 0.35)
 	trim_mat.roughness = 0.62

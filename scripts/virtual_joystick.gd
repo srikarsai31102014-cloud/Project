@@ -1,4 +1,4 @@
-class_name VirtualJoystick
+class_name CourierJoystick
 extends Control
 ## Multi-touch virtual joystick for iOS / Xogot landscape play.
 ## Tracks its own touch index so the right thumb can swipe-to-look or tap buttons simultaneously.

@@ -1,4 +1,4 @@
-class_name TouchHUD
+class_name CourierHUD
 extends CanvasLayer
 ## Complete landscape iOS/Xogot HUD: left joystick, swipe-to-look pad, Interact / Ride Bicycle / Kick
 ## buttons, health bar, objective & clinic distance tracker, damage flash, and Win/Lose/Restart screen.
@@ -9,7 +9,7 @@ signal ride_bicycle_pressed
 signal kick_pressed
 signal restart_pressed
 
-var joystick: VirtualJoystick
+var joystick: CourierJoystick
 var _interact_btn: Button
 var _ride_btn: Button
 var _kick_btn: Button
@@ -199,7 +199,7 @@ func _build_ui() -> void:
 	root.add_child(_controls_root)
 
 	# Left virtual joystick (bottom-left with safe margin for iPhone rounded corners)
-	joystick = VirtualJoystick.new()
+	joystick = CourierJoystick.new()
 	joystick.name = "LeftJoystick"
 	joystick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	joystick.offset_left = 36
@@ -432,13 +432,13 @@ func _on_objective_changed(text: String) -> void:
 	_objective_label.text = text
 
 
-func _on_prompt_changed(action_type: String, label: String, is_visible: bool) -> void:
+func _on_prompt_changed(action_type: String, label: String, show_prompt: bool) -> void:
 	if action_type == "interact":
 		_interact_btn.text = label if label != "" else "Interact"
-		_interact_btn.visible = is_visible and GameState.phase != GameState.Phase.RIDING_BIKE
+		_interact_btn.visible = show_prompt and GameState.phase != GameState.Phase.RIDING_BIKE
 	elif action_type == "ride":
 		_ride_btn.text = label if label != "" else "Ride Bicycle"
-		_ride_btn.visible = is_visible and GameState.phase == GameState.Phase.OUTSIDE_ON_FOOT
+		_ride_btn.visible = show_prompt and GameState.phase == GameState.Phase.OUTSIDE_ON_FOOT
 	elif action_type == "":
 		_interact_btn.visible = false
 		_ride_btn.visible = false

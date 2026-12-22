@@ -1,4 +1,4 @@
-class_name PlayerController
+class_name CourierPlayer
 extends CharacterBody3D
 ## Player controller handling:
 ## 1) First-person morning wake-up on bedroom bed & walking indoors
@@ -17,7 +17,7 @@ signal kick_performed(world_pos: Vector3, side_dir: Vector3, radius: float)
 @export var bike_steer_speed: float = 1.95
 @export var look_sensitivity: float = 0.0052
 
-var hud: TouchHUD = null
+var hud: CourierHUD = null
 var medicine_node: Node3D = null
 var door_node: Node3D = null
 var parked_bike_node: Node3D = null
@@ -42,8 +42,8 @@ var _stand_pos: Vector3 = Vector3(-0.35, 0.28, 11.85)
 # Visuals (Grab3D rigged courier + mounted mountain bike + backpack medicine box)
 var _visual_root: Node3D
 var _courier_model: Node3D
-var _animator: HumanoidAnimator
-var _mounted_bike: BicycleVisual
+var _animator: CourierAnimator
+var _mounted_bike: CourierBikeVisual
 var _carried_package: Node3D
 var _collision_shape: CollisionShape3D
 
@@ -82,21 +82,21 @@ func _setup_visuals() -> void:
 	add_child(_visual_root)
 
 	# Grab3D rigged humanoid courier (CC0)
-	_courier_model = AssetLibrary.instantiate_model("res://assets/models/characters/courier_hiker.glb")
+	_courier_model = CourierAssets.instantiate_model("res://assets/models/characters/courier_hiker.glb")
 	if _courier_model:
 		_courier_model.name = "CourierRigged"
 		# Grab3D characters face +Z; rotate PI around Y so character faces -Z forward
 		_courier_model.rotation.y = PI
 		_visual_root.add_child(_courier_model)
-		AssetLibrary.set_shadow_and_lod(_courier_model, true)
+		CourierAssets.set_shadow_and_lod(_courier_model, true)
 
-		_animator = HumanoidAnimator.new()
-		_animator.name = "HumanoidAnimator"
+		_animator = CourierAnimator.new()
+		_animator.name = "CourierAnimator"
 		add_child(_animator)
 		_animator.bind_model(_courier_model)
 
 	# Medicine package attached to courier's back once picked up
-	_carried_package = AssetLibrary.instantiate_model("res://assets/models/polyhaven/medical_box/medical_box_2k.gltf")
+	_carried_package = CourierAssets.instantiate_model("res://assets/models/polyhaven/medical_box/medical_box_2k.gltf")
 	if _carried_package:
 		_carried_package.name = "CarriedMedicineBox"
 		_carried_package.scale = Vector3.ONE * 0.55
@@ -106,7 +106,7 @@ func _setup_visuals() -> void:
 		_visual_root.add_child(_carried_package)
 
 	# Mounted Grab3D mountain bike (hidden until player presses Ride Bicycle)
-	_mounted_bike = BicycleVisual.new()
+	_mounted_bike = CourierBikeVisual.new()
 	_mounted_bike.name = "MountedMountainBike"
 	_mounted_bike.setup("res://assets/models/vehicles/mountain_bike.glb", 1.05, 0.36)
 	_mounted_bike.visible = false
@@ -156,7 +156,7 @@ func start_morning_wake_up(door_pivot_ref: Node3D) -> void:
 		_courier_model.position = Vector3.ZERO
 		_courier_model.rotation.y = PI
 	if _animator:
-		_animator.mode = HumanoidAnimator.Mode.IDLE
+		_animator.mode = CourierAnimator.Mode.IDLE
 
 	_visual_root.rotation = Vector3.ZERO
 	GameState.set_phase(GameState.Phase.WAKE_UP)
@@ -284,7 +284,7 @@ func _mount_bicycle() -> void:
 		_carried_package.position = Vector3(0.0, 1.38, 0.50)
 		_carried_package.rotation = Vector3(0.45, 0.0, 0.0)
 	if _animator:
-		_animator.mode = HumanoidAnimator.Mode.BIKE_RIDE
+		_animator.mode = CourierAnimator.Mode.BIKE_RIDE
 
 	GameState.set_phase(GameState.Phase.RIDING_BIKE)
 	GameState.status_banner.emit("Scavengers spotted! Pedal to the Clinic!", 3.2)
@@ -376,11 +376,11 @@ func _process_on_foot(delta: float) -> void:
 		var target_rot := atan2(-velocity.x, -velocity.z)
 		_visual_root.rotation.y = lerp_angle(_visual_root.rotation.y, target_rot, clampf(delta * 10.0, 0.0, 1.0))
 		if _animator:
-			_animator.mode = HumanoidAnimator.Mode.WALK
+			_animator.mode = CourierAnimator.Mode.WALK
 			_animator.move_speed = horiz_speed
 	else:
 		if _animator:
-			_animator.mode = HumanoidAnimator.Mode.IDLE
+			_animator.mode = CourierAnimator.Mode.IDLE
 
 	# Detect stepping outside the bedroom door -> smooth FP to 3P camera transition!
 	if GameState.phase == GameState.Phase.BEDROOM and global_position.z < 8.45:
@@ -493,7 +493,7 @@ func _process_riding_bike(delta: float) -> void:
 	if _mounted_bike:
 		_mounted_bike.update_motion(bike_speed, _steer_smooth, delta)
 	if _animator:
-		_animator.mode = HumanoidAnimator.Mode.BIKE_RIDE
+		_animator.mode = CourierAnimator.Mode.BIKE_RIDE
 		_animator.pedal_phase = _mounted_bike.get_pedal_phase() if _mounted_bike else 0.0
 		_animator.steer_angle = _steer_smooth
 

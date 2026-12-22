@@ -1,26 +1,26 @@
 extends Node3D
 ## Main coordinator scene for Last Courier.
-## Wires together WorldBuilder, PlayerController, 2 ScavengerRiders, and TouchHUD.
+## Wires together CourierWorld, CourierPlayer, 2 CourierScavengers, and CourierHUD.
 
-var world: WorldBuilder
-var player: PlayerController
-var hud: TouchHUD
-var scavengers: Array[ScavengerRider] = []
+var world: CourierWorld
+var player: CourierPlayer
+var hud: CourierHUD
+var scavengers: Array[CourierScavenger] = []
 
 
 func _ready() -> void:
 	GameState.reset_run()
 
-	world = WorldBuilder.new()
+	world = CourierWorld.new()
 	world.name = "World"
 	add_child(world)
 	world.build_world()
 
-	hud = TouchHUD.new()
-	hud.name = "TouchHUD"
+	hud = CourierHUD.new()
+	hud.name = "CourierHUD"
 	add_child(hud)
 
-	player = PlayerController.new()
+	player = CourierPlayer.new()
 	player.name = "Player"
 	add_child(player)
 	player.hud = hud
@@ -36,7 +36,7 @@ func _ready() -> void:
 	var scav_nodes: Array[Node3D] = []
 	for i in range(scav_configs.size()):
 		var cfg: Dictionary = scav_configs[i]
-		var scav := ScavengerRider.new()
+		var scav := CourierScavenger.new()
 		scav.name = "Scavenger_%d" % (i + 1)
 		add_child(scav)
 		var glb_path: String = cfg["glb"]
@@ -48,7 +48,7 @@ func _ready() -> void:
 
 	player.set_scavengers_list(scav_nodes)
 
-	# Connect TouchHUD & Player signals
+	# Connect CourierHUD & Player signals
 	hud.look_swiped.connect(player.on_look_swiped)
 	hud.interact_pressed.connect(player.on_interact_pressed)
 	hud.ride_bicycle_pressed.connect(player.on_ride_bicycle_pressed)

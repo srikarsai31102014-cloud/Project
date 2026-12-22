@@ -1,4 +1,4 @@
-class_name AssetLibrary
+class_name CourierAssets
 extends RefCounted
 ## Centralized loader & cache for Poly Haven 2K CC0 PBR textures/models and Grab3D CC0 GLB assets.
 

@@ -1,4 +1,4 @@
-class_name BicycleVisual
+class_name CourierBikeVisual
 extends Node3D
 ## Wraps a Grab3D bicycle GLB (mountain_bike.glb or bmx_bike.glb) and drives wheel spin,
 ## crank rotation, and front steering rotation smoothly.
@@ -24,7 +24,7 @@ func setup(glb_path: String, model_scale: float = 1.0, radius: float = 0.36, fra
 	_model_holder.scale = Vector3.ONE * model_scale
 	add_child(_model_holder)
 
-	var bike := AssetLibrary.instantiate_model(glb_path)
+	var bike := CourierAssets.instantiate_model(glb_path)
 	if bike == null:
 		return
 	_model_holder.add_child(bike)
@@ -49,7 +49,7 @@ func setup(glb_path: String, model_scale: float = 1.0, radius: float = 0.36, fra
 			mat.roughness = 0.36
 			mi.material_override = mat
 
-	AssetLibrary.set_shadow_and_lod(bike, true)
+	CourierAssets.set_shadow_and_lod(bike, true)
 
 
 func update_motion(forward_speed: float, steer_input: float, delta: float) -> void:

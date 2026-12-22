@@ -1,17 +1,17 @@
-class_name ScavengerRider
+class_name CourierScavenger
 extends CharacterBody3D
 ## Enemy scavenger riding a Grab3D BMX bicycle with rigged humanoid animation, obstacle weaving,
 ## flanking pursuit, close-range ramming attack, and knockback stagger when kicked by the player.
 
-var target_player: PlayerController = null
+var target_player: CourierPlayer = null
 var flank_side: float = 1.0 # +1 chases player's right flank, -1 chases player's left flank
 var base_speed: float = 15.2
 var active: bool = false
 
 var _visual_root: Node3D
-var _bike: BicycleVisual
+var _bike: CourierBikeVisual
 var _rider_model: Node3D
-var _animator: HumanoidAnimator
+var _animator: CourierAnimator
 var _warning_ring: MeshInstance3D
 
 var _speed: float = 0.0
@@ -41,26 +41,26 @@ func setup_scavenger(character_glb: String, side: float, frame_color: Color) -> 
 	add_child(_visual_root)
 
 	# Grab3D CC0 BMX bicycle
-	_bike = BicycleVisual.new()
+	_bike = CourierBikeVisual.new()
 	_bike.name = "ScavengerBMX"
 	_bike.setup("res://assets/models/vehicles/bmx_bike.glb", 1.22, 0.26, frame_color)
 	_visual_root.add_child(_bike)
 
 	# Grab3D CC0 rigged humanoid scavenger
-	_rider_model = AssetLibrary.instantiate_model(character_glb)
+	_rider_model = CourierAssets.instantiate_model(character_glb)
 	if _rider_model:
 		_rider_model.name = "ScavengerRigged"
 		_rider_model.rotation.y = PI
 		_rider_model.position = Vector3(0.0, 0.16, 0.16)
 		_visual_root.add_child(_rider_model)
-		AssetLibrary.set_shadow_and_lod(_rider_model, true, 95.0)
+		CourierAssets.set_shadow_and_lod(_rider_model, true, 95.0)
 		GameState.register_distant_detail_node(_rider_model, 95.0)
 
-		_animator = HumanoidAnimator.new()
+		_animator = CourierAnimator.new()
 		_animator.name = "ScavengerAnimator"
 		add_child(_animator)
 		_animator.bind_model(_rider_model)
-		_animator.mode = HumanoidAnimator.Mode.BIKE_RIDE
+		_animator.mode = CourierAnimator.Mode.BIKE_RIDE
 
 	# Subtle ground threat ring when closing in to strike
 	_warning_ring = MeshInstance3D.new()
@@ -83,7 +83,7 @@ func setup_scavenger(character_glb: String, side: float, frame_color: Color) -> 
 	active = false
 
 
-func activate_chase(spawn_pos: Vector3, player: PlayerController) -> void:
+func activate_chase(spawn_pos: Vector3, player: CourierPlayer) -> void:
 	target_player = player
 	global_position = spawn_pos
 	_heading = 0.0
@@ -180,7 +180,7 @@ func _physics_process(delta: float) -> void:
 	if _bike:
 		_bike.update_motion(_speed, _steer_smooth, delta)
 	if _animator:
-		_animator.mode = HumanoidAnimator.Mode.BIKE_RIDE
+		_animator.mode = CourierAnimator.Mode.BIKE_RIDE
 		_animator.pedal_phase = _bike.get_pedal_phase() if _bike else 0.0
 		_animator.steer_angle = _steer_smooth
 

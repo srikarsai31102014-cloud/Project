@@ -1,4 +1,4 @@
-class_name HumanoidAnimator
+class_name CourierAnimator
 extends Node
 ## Controls Grab3D rigged humanoid GLB characters: walk/run AnimationPlayer clips + procedural
 ## bicycle riding, pedaling, steering lean, and side-kick bone posing on Skeleton3D.
