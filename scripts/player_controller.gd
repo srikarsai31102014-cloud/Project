@@ -349,7 +349,7 @@ func _process_wake_up(delta: float) -> void:
 
 
 func _process_on_foot(delta: float) -> void:
-	var move_in := hud.get_move_vector() if hud else Vector2.ZERO
+	var move_in: Vector2 = hud.get_move_vector() if hud else Vector2.ZERO
 	var forward := Vector3(-sin(_yaw), 0.0, -cos(_yaw))
 	var right := Vector3(cos(_yaw), 0.0, -sin(_yaw))
 	var wish_dir := (right * move_in.x + forward * (-move_in.y))
@@ -422,19 +422,19 @@ func _update_on_foot_prompts() -> void:
 
 
 func _process_riding_bike(delta: float) -> void:
-	var move_in := hud.get_move_vector() if hud else Vector2.ZERO
-	var throttle := -move_in.y # Pushing joystick UP = pedal forward (+1)
-	var steer_in := -move_in.x # Pushing joystick LEFT = positive heading delta
+	var move_in: Vector2 = hud.get_move_vector() if hud else Vector2.ZERO
+	var throttle: float = -move_in.y # Pushing joystick UP = pedal forward (+1)
+	var steer_in: float = -move_in.x # Pushing joystick LEFT = positive heading delta
 
 	# Standing floodwater slowdown
-	var in_water := false
+	var in_water: bool = false
 	for wz in street_obstacles_water_zones:
 		if global_position.z >= wz.x and global_position.z <= wz.y:
 			in_water = true
 			break
 	if absf(global_position.x) > 4.4:
 		in_water = true
-	var top_speed := bike_max_speed * (0.82 if in_water else 1.0)
+	var top_speed: float = bike_max_speed * (0.82 if in_water else 1.0)
 
 	if throttle > 0.08:
 		bike_speed = move_toward(bike_speed, top_speed * clampf(throttle, 0.35, 1.0), bike_accel * delta)
@@ -445,7 +445,7 @@ func _process_riding_bike(delta: float) -> void:
 		bike_speed = move_toward(bike_speed, 2.2, 2.8 * delta)
 
 	_steer_smooth = lerpf(_steer_smooth, steer_in, clampf(delta * 8.5, 0.0, 1.0))
-	var steer_effectiveness := clampf(bike_speed / 5.0, 0.35, 1.0)
+	var steer_effectiveness: float = clampf(bike_speed / 5.0, 0.35, 1.0)
 	_bike_heading += _steer_smooth * bike_steer_speed * steer_effectiveness * delta
 	# Keep rider generally heading down the flooded avenue (still allows weaving & dodging!)
 	_bike_heading = clampf(_bike_heading, -1.25, 1.25)
@@ -458,7 +458,7 @@ func _process_riding_bike(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 
-	var prev_speed := bike_speed
+	var prev_speed: float = bike_speed
 	move_and_slide()
 
 	# Keep bike within street curbs / sidewalks
@@ -472,8 +472,8 @@ func _process_riding_bike(delta: float) -> void:
 	# Obstacle impact feedback
 	for i in range(get_slide_collision_count()):
 		var col := get_slide_collision(i)
-		var collider := col.get_collider()
-		if collider and collider.is_in_group("obstacles") and prev_speed > 5.0:
+		var collider: Object = col.get_collider()
+		if collider and collider is Node and (collider as Node).is_in_group("obstacles") and prev_speed > 5.0:
 			var normal := col.get_normal()
 			if absf(normal.y) < 0.5:
 				bike_speed = maxf(2.5, prev_speed * 0.42)
@@ -498,7 +498,7 @@ func _process_riding_bike(delta: float) -> void:
 		_animator.steer_angle = _steer_smooth
 
 	# Check if any scavenger is inside kick range to pulse the Kick button
-	var enemy_close := false
+	var enemy_close: bool = false
 	for scav in _nearby_scavengers:
 		if is_instance_valid(scav) and global_position.distance_to(scav.global_position) <= 4.1:
 			enemy_close = true
@@ -515,7 +515,7 @@ func _process_riding_bike(delta: float) -> void:
 
 	# Emit HUD telemetry
 	GameState.bike_speed_changed.emit(bike_speed * 3.6)
-	var clinic_dist := maxf(0.0, global_position.z - GameState.clinic_position.z)
+	var clinic_dist: float = maxf(0.0, global_position.z - GameState.clinic_position.z)
 	GameState.clinic_distance_changed.emit(clinic_dist)
 
 	# Check victory arrival at Clinic
@@ -527,17 +527,17 @@ func _process_riding_bike(delta: float) -> void:
 
 func _update_camera(delta: float) -> void:
 	_cam_blend = move_toward(_cam_blend, _cam_target_blend, delta * 1.85)
-	var smooth_blend := _cam_blend * _cam_blend * (3.0 - 2.0 * _cam_blend)
+	var smooth_blend: float = _cam_blend * _cam_blend * (3.0 - 2.0 * _cam_blend)
 
 	# Show third-person rigged courier once blend passes 0.25
 	if _courier_model:
 		_courier_model.visible = (smooth_blend > 0.25) or GameState.is_riding
 
-	var fp_eye := global_position + Vector3(0.0, 1.60, 0.0)
-	var is_bike := (GameState.phase == GameState.Phase.RIDING_BIKE)
-	var tp_dist := 4.35 if is_bike else 3.35
-	var tp_height := 2.05 if is_bike else 1.72
-	var tp_shoulder := 0.22 if not is_bike else 0.0
+	var fp_eye: Vector3 = global_position + Vector3(0.0, 1.60, 0.0)
+	var is_bike: bool = (GameState.phase == GameState.Phase.RIDING_BIKE)
+	var tp_dist: float = 4.35 if is_bike else 3.35
+	var tp_height: float = 2.05 if is_bike else 1.72
+	var tp_shoulder: float = 0.22 if not is_bike else 0.0
 
 	var rot_basis := Basis.from_euler(Vector3(_pitch, _yaw, 0.0))
 	var look_back := rot_basis.z # +Z in camera basis points behind the camera

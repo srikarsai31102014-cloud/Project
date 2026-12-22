@@ -389,8 +389,8 @@ func set_kick_enemy_in_range(in_range: bool) -> void:
 
 
 func get_move_vector() -> Vector2:
-	var joy_vec := joystick.output if joystick else Vector2.ZERO
-	var kb_vec := Vector2.ZERO
+	var joy_vec: Vector2 = joystick.output if joystick else Vector2.ZERO
+	var kb_vec: Vector2 = Vector2.ZERO
 	kb_vec.x = Input.get_axis("move_left", "move_right")
 	kb_vec.y = Input.get_axis("move_forward", "move_back")
 	if joy_vec.length_squared() > kb_vec.length_squared():

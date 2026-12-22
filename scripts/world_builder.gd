@@ -397,18 +397,18 @@ func _build_ruined_buildings() -> void:
 				var wy: float = 1.65 + float(s_i) * 3.35
 				for c_i in range(cols):
 					var wz: float = z_cursor - (float(c_i) + 0.5) * (b_len / float(cols))
-					var w_mat := iron_board if (s_i == 0 and (c_i + idx) % 2 == 0) else dark_window_mat
-					var wh := 2.05 if s_i == 0 else 1.75
-					var ww := 1.45 if s_i == 0 else 1.15
-					var win := _add_box_visual(b_node, "Win_%d_%d" % [s_i, c_i], Vector3(face_x - side * 0.06, wy, wz), Vector3(0.16, wh, ww), w_mat)
+					var w_mat: StandardMaterial3D = iron_board if (s_i == 0 and (c_i + idx) % 2 == 0) else dark_window_mat
+					var wh: float = 2.05 if s_i == 0 else 1.75
+					var ww: float = 1.45 if s_i == 0 else 1.15
+					var win: MeshInstance3D = _add_box_visual(b_node, "Win_%d_%d" % [s_i, c_i], Vector3(face_x - side * 0.06, wy, wz), Vector3(0.16, wh, ww), w_mat)
 					GameState.register_distant_detail_node(win, 115.0)
 					# Window sill
-					var sill := _add_box_visual(b_node, "Sill_%d_%d" % [s_i, c_i], Vector3(face_x - side * 0.14, wy - wh * 0.5 - 0.06, wz), Vector3(0.24, 0.12, ww + 0.22), concrete_trim)
+					var sill: MeshInstance3D = _add_box_visual(b_node, "Sill_%d_%d" % [s_i, c_i], Vector3(face_x - side * 0.14, wy - wh * 0.5 - 0.06, wz), Vector3(0.24, 0.12, ww + 0.22), concrete_trim)
 					GameState.register_distant_detail_node(sill, 85.0)
 
 			# Overgrown hanging vines / ivy patches on alternating facades (matching reference image!)
 			if idx % 2 == 1:
-				var vine := _add_box_visual(b_node, "OvergrownVine", Vector3(face_x - side * 0.12, b_height * 0.42, z_center + 2.2), Vector3(0.18, b_height * 0.58, 2.2), vine_mat)
+				var vine: MeshInstance3D = _add_box_visual(b_node, "OvergrownVine", Vector3(face_x - side * 0.12, b_height * 0.42, z_center + 2.2), Vector3(0.18, b_height * 0.58, 2.2), vine_mat)
 				GameState.register_distant_detail_node(vine, 85.0)
 
 			z_cursor -= (b_len + 1.8) # Narrow dark side alley gap between apartment blocks
@@ -421,7 +421,7 @@ func _build_street_props_and_obstacles() -> void:
 	add_child(props)
 
 	# 1. Abandoned rusted Grab3D sedans parked/wrecked along the road (steerable slalom layout!)
-	var car_spawns := [
+	var car_spawns: Array[Dictionary] = [
 		{"path": "res://assets/models/vehicles/sedan_1980s.glb", "pos": Vector3(-3.6, 0.0, -14.0), "rot": 172.0, "tint": Color(0.58, 0.42, 0.34)},
 		{"path": "res://assets/models/vehicles/sedan_1990s.glb", "pos": Vector3(3.8, 0.0, -28.0), "rot": -166.0, "tint": Color(0.50, 0.46, 0.40)},
 		{"path": "res://assets/models/vehicles/sedan_1980s.glb", "pos": Vector3(-1.4, 0.0, -54.0), "rot": 152.0, "tint": Color(0.46, 0.40, 0.36)},
@@ -433,21 +433,25 @@ func _build_street_props_and_obstacles() -> void:
 	]
 	for i in range(car_spawns.size()):
 		var cfg: Dictionary = car_spawns[i]
-		var car := AssetLibrary.instantiate_model(cfg["path"])
+		var car_path: String = cfg["path"]
+		var car_pos: Vector3 = cfg["pos"]
+		var car_rot: float = cfg["rot"]
+		var car_tint: Color = cfg["tint"]
+		var car: Node3D = AssetLibrary.instantiate_model(car_path)
 		if car:
 			car.name = "AbandonedCar_%d" % i
-			car.position = cfg["pos"]
-			car.rotation_degrees.y = cfg["rot"]
-			AssetLibrary.apply_rust_weathering(car, cfg["tint"])
+			car.position = car_pos
+			car.rotation_degrees.y = car_rot
+			AssetLibrary.apply_rust_weathering(car, car_tint)
 			AssetLibrary.set_shadow_and_lod(car, true, 125.0)
 			props.add_child(car)
 			GameState.register_distant_detail_node(car, 125.0)
-		var col_body := _add_box_static(props, "CarCollider_%d" % i, cfg["pos"] + Vector3(0.0, 0.85, 0.0), Vector3(1.9, 1.65, 4.5), null)
-		col_body.rotation_degrees.y = cfg["rot"]
+		var col_body: StaticBody3D = _add_box_static(props, "CarCollider_%d" % i, car_pos + Vector3(0.0, 0.85, 0.0), Vector3(1.9, 1.65, 4.5), null)
+		col_body.rotation_degrees.y = car_rot
 		col_body.add_to_group("obstacles")
 
 	# 2. Poly Haven Concrete Road Barriers (roadblocks to weave around!)
-	var barrier_spawns := [
+	var barrier_spawns: Array[Dictionary] = [
 		{"pos": Vector3(2.4, 0.0, -40.0), "rot": 14.0},
 		{"pos": Vector3(-2.6, 0.0, -68.0), "rot": -12.0},
 		{"pos": Vector3(0.4, 0.0, -94.0), "rot": 8.0},
@@ -457,21 +461,23 @@ func _build_street_props_and_obstacles() -> void:
 	]
 	for i in range(barrier_spawns.size()):
 		var bcfg: Dictionary = barrier_spawns[i]
-		var bar := AssetLibrary.instantiate_model("res://assets/models/polyhaven/concrete_road_barrier/concrete_road_barrier_2k.gltf")
+		var b_pos: Vector3 = bcfg["pos"]
+		var b_rot: float = bcfg["rot"]
+		var bar: Node3D = AssetLibrary.instantiate_model("res://assets/models/polyhaven/concrete_road_barrier/concrete_road_barrier_2k.gltf")
 		if bar:
 			bar.name = "RoadBarrier_%d" % i
-			bar.position = bcfg["pos"]
-			bar.rotation_degrees.y = bcfg["rot"]
+			bar.position = b_pos
+			bar.rotation_degrees.y = b_rot
 			bar.scale = Vector3.ONE * 1.15
 			AssetLibrary.set_shadow_and_lod(bar, true, 110.0)
 			props.add_child(bar)
 			GameState.register_distant_detail_node(bar, 110.0)
-		var bcol := _add_box_static(props, "BarrierCol_%d" % i, bcfg["pos"] + Vector3(0.0, 0.45, 0.0), Vector3(1.8, 0.95, 0.72), null)
-		bcol.rotation_degrees.y = bcfg["rot"]
+		var bcol: StaticBody3D = _add_box_static(props, "BarrierCol_%d" % i, b_pos + Vector3(0.0, 0.45, 0.0), Vector3(1.8, 0.95, 0.72), null)
+		bcol.rotation_degrees.y = b_rot
 		bcol.add_to_group("obstacles")
 
 	# 3. Poly Haven Barrels, Crates & Trash Bags scattered along curbs & road shoulders
-	var barrel_positions := [
+	var barrel_positions: Array[Vector3] = [
 		Vector3(-4.8, 0.0, -22.0), Vector3(4.9, 0.0, -48.0), Vector3(-4.6, 0.0, -84.0),
 		Vector3(4.6, 0.0, -116.0), Vector3(-4.7, 0.0, -142.0), Vector3(4.8, 0.0, -166.0),
 	]

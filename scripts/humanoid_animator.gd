@@ -47,7 +47,7 @@ func bind_model(model_root: Node3D) -> void:
 				anim.loop_mode = Animation.LOOP_LINEAR
 
 	if _skeleton:
-		var tracked := [
+		var tracked: Array[String] = [
 			"Hips", "Spine", "Spine01", "Spine02", "neck", "Head",
 			"LeftUpLeg", "LeftLeg", "LeftFoot",
 			"RightUpLeg", "RightLeg", "RightFoot",

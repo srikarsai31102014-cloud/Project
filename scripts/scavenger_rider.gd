@@ -152,9 +152,9 @@ func _physics_process(delta: float) -> void:
 	_speed = move_toward(_speed, desired_speed, delta * 9.5)
 
 	# Aim for a flanking point beside the player (or pull tight when ready to strike)
-	var flank_offset := 1.45 if _attack_cooldown <= 0.1 else 2.65
-	var target_x := clampf(p_pos.x + flank_side * flank_offset, -6.2, 6.2)
-	var target_z := p_pos.z + (0.4 if dz > 2.5 else -0.6)
+	var flank_offset: float = 1.45 if _attack_cooldown <= 0.1 else 2.65
+	var target_x: float = clampf(p_pos.x + flank_side * flank_offset, -6.2, 6.2)
+	var target_z: float = p_pos.z + (0.4 if dz > 2.5 else -0.6)
 
 	# Raycast ahead to dodge wrecked cars and concrete barriers
 	var avoid_x := _compute_obstacle_avoidance()

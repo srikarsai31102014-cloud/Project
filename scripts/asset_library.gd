@@ -30,15 +30,15 @@ static func get_pbr_material(
 	triplanar: bool = false,
 	wet_boost: bool = false
 ) -> StandardMaterial3D:
-	var key := "%s_%s_%.2f_%s_%s_%s" % [tex_id, str(uv_scale), roughness_mult, albedo_tint.to_html(), str(triplanar), str(wet_boost)]
+	var key: String = "%s_%s_%.2f_%s_%s_%s" % [tex_id, str(uv_scale), roughness_mult, albedo_tint.to_html(), str(triplanar), str(wet_boost)]
 	if _material_cache.has(key):
 		return _material_cache[key]
 
 	var mat := StandardMaterial3D.new()
-	var base := "res://assets/textures/%s/%s" % [tex_id, tex_id]
-	var diff := load_texture(base + "_diff_2k.jpg")
-	var nor := load_texture(base + "_nor_gl_2k.jpg")
-	var rough := load_texture(base + "_rough_2k.jpg")
+	var base: String = "res://assets/textures/%s/%s" % [tex_id, tex_id]
+	var diff: Texture2D = load_texture(base + "_diff_2k.jpg")
+	var nor: Texture2D = load_texture(base + "_nor_gl_2k.jpg")
+	var rough: Texture2D = load_texture(base + "_rough_2k.jpg")
 
 	if diff:
 		mat.albedo_texture = diff
@@ -67,7 +67,7 @@ static func get_pbr_material(
 
 
 static func make_wet_asphalt_material(uv_scale: Vector2 = Vector2(3.0, 56.0)) -> ShaderMaterial:
-	var shader := load("res://shaders/wet_asphalt.gdshader") as Shader
+	var shader: Shader = load("res://shaders/wet_asphalt.gdshader") as Shader
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
 	mat.set_shader_parameter("albedo_tex", load_texture("res://assets/textures/asphalt_02/asphalt_02_diff_2k.jpg"))
@@ -79,7 +79,7 @@ static func make_wet_asphalt_material(uv_scale: Vector2 = Vector2(3.0, 56.0)) ->
 
 
 static func make_flood_water_material() -> ShaderMaterial:
-	var shader := load("res://shaders/flood_water.gdshader") as Shader
+	var shader: Shader = load("res://shaders/flood_water.gdshader") as Shader
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
 	return mat
@@ -91,10 +91,10 @@ static func instantiate_model(path: String) -> Node3D:
 			push_warning("AssetLibrary: Missing model " + path)
 			return null
 		_scene_cache[path] = load(path)
-	var packed := _scene_cache[path] as PackedScene
+	var packed: PackedScene = _scene_cache[path] as PackedScene
 	if packed == null:
 		return null
-	var inst := packed.instantiate()
+	var inst: Node = packed.instantiate()
 	if inst is Node3D:
 		return inst as Node3D
 	var wrapper := Node3D.new()
@@ -116,15 +116,15 @@ static func get_facade_piece(piece_name: String) -> MeshInstance3D:
 
 static func _load_facade_kit() -> void:
 	_facade_loaded = true
-	var path := "res://assets/models/polyhaven/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf"
+	var path: String = "res://assets/models/polyhaven/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf"
 	if not ResourceLoader.exists(path):
 		return
-	var packed := load(path) as PackedScene
+	var packed: PackedScene = load(path) as PackedScene
 	if packed == null:
 		return
-	var root := packed.instantiate()
+	var root: Node = packed.instantiate()
 	for child in root.find_children("*", "MeshInstance3D", true, false):
-		var mi := child as MeshInstance3D
+		var mi: MeshInstance3D = child as MeshInstance3D
 		if mi and mi.mesh:
 			_facade_meshes[mi.name] = {"mesh": mi.mesh}
 	root.free()

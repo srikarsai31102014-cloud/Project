@@ -29,7 +29,7 @@ func _ready() -> void:
 	player.parked_bike_node = world.parked_bike_node
 
 	# Spawn 2 distinct Grab3D rigged scavengers on BMX bicycles (activated when player rides!)
-	var scav_configs := [
+	var scav_configs: Array[Dictionary] = [
 		{"glb": "res://assets/models/characters/scavenger_rogue.glb", "side": -1.0, "color": Color(0.45, 0.16, 0.14)},
 		{"glb": "res://assets/models/characters/scavenger_mechanic.glb", "side": 1.0, "color": Color(0.24, 0.30, 0.22)},
 	]
@@ -39,7 +39,10 @@ func _ready() -> void:
 		var scav := ScavengerRider.new()
 		scav.name = "Scavenger_%d" % (i + 1)
 		add_child(scav)
-		scav.setup_scavenger(cfg["glb"], cfg["side"], cfg["color"])
+		var glb_path: String = cfg["glb"]
+		var flank_side: float = cfg["side"]
+		var frame_col: Color = cfg["color"]
+		scav.setup_scavenger(glb_path, flank_side, frame_col)
 		scavengers.append(scav)
 		scav_nodes.append(scav)
 
